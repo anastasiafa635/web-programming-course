@@ -78,7 +78,6 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 3. Сохранение / очистка ответа
   async function saveAnswer(next: Answer) {
     if (!attempt) return;
     setAttempt((prev) =>
@@ -94,7 +93,7 @@ export function App() {
     );
     setSaveState({ status: "loading" });
     try {
-      const data = await api.putAnswer(attempt.id, next);
+      const data = await api.putAnswer(attempt.id, next, true);
       setAttempt(data);
       setSaveState({ status: "success" });
     } catch (e) {
@@ -207,12 +206,13 @@ export function App() {
           <section aria-label="Текущее задание">
             {currentTask && (
               <TaskCard
-                task={currentTask}
-                answer={currentAnswer}
-                disabled={submitted || busy}
-                onChange={(next) => void saveAnswer(next)}
-                onClear={() => void clearAnswer(currentTask.id)}
-              />
+  task={currentTask}
+  answer={currentAnswer}
+  disabled={submitted} // Блокируем всё только если попытка завершена
+  busy={busy}          // Передаем состояние загрузки отдельно для кнопок
+  onChange={(next) => void saveAnswer(next)}
+  onClear={() => void clearAnswer(currentTask.id)}
+/>
             )}
 
             <div className="nav-buttons">

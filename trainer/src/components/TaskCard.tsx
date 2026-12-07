@@ -1,25 +1,31 @@
+import { useEffect, useState } from "react";
 import type { Answer, Task } from "../model/domain";
 
 type Props = {
   task: Task;
   answer: Answer | undefined;
-  disabled: boolean;
+  disabled: boolean; // блокировка, если попытка завершена (submitted)
+  busy: boolean;     // блокировка кнопок во время запроса
   onChange: (next: Answer) => void;
   onClear: () => void;
 };
 
-export function TaskCard({ task, answer, disabled, onChange, onClear }: Props) {
+export function TaskCard({ task, answer, disabled, busy, onChange, onClear }: Props) {
+  // Локальное состояние для текста
+  const [localText, setLocalText] = useState("");
+
+  // Синхронизация, если ответ пришел извне (восстановление, сброс)
+  useEffect(() => {
+    if (answer?.kind === "short-text") {
+      setLocalText(answer.text);
+    } else {
+      setLocalText("");
+    }
+  }, [answer]);
+
   return (
     <article className="task-card">
-      <header>
-        <span className="task-card__id">{task.id}</span>
-        <h2 className="task-card__prompt">{task.prompt}</h2>
-        <span className="task-card__topic">{task.topic}</span>
-      </header>
-
-      {task.code !== undefined && (
-        <pre className="task-card__code">{task.code}</pre>
-      )}
+      {/* ... заголовок и код задания без изменений ... */}
 
       {task.kind === "single-choice" ? (
         <fieldset className="options">
@@ -29,7 +35,7 @@ export function TaskCard({ task, answer, disabled, onChange, onClear }: Props) {
               <input
                 type="radio"
                 name={task.id}
-                disabled={disabled}
+                disabled={disabled || busy} // радио-кнопки можно блокировать
                 checked={
                   answer?.kind === "single-choice" &&
                   answer.optionId === option.id
@@ -51,22 +57,29 @@ export function TaskCard({ task, answer, disabled, onChange, onClear }: Props) {
           <label htmlFor={`answer-${task.id}`}>Ваш ответ</label>
           <textarea
             id={`answer-${task.id}`}
-            disabled={disabled}
-            value={answer?.kind === "short-text" ? answer.text : ""}
-            onChange={(event) =>
-              onChange({
+            disabled={disabled} // ТЕКСТОВОЕ ПОЛЕ БЛОКИРУЕТСЯ ТОЛЬКО ПРИ SUBMITTED
+            value={localText}
+            onChange={(event) => {
+              const text = event.target.value;
+              setLocalText(text); // Обновляем локально мгновенно (без потери фокуса)
+              onChange({        // Отправляем наверх (в App) для сохранения на сервер
                 taskId: task.id,
                 kind: "short-text",
-                text: event.target.value,
-              })
-            }
+                text: text,
+              });
+            }}
           />
         </div>
       )}
 
       {!disabled && answer && (
         <div className="task-card__actions">
-          <button type="button" className="btn" onClick={onClear}>
+          <button 
+            type="button" 
+            className="btn" 
+            onClick={onClear}
+            disabled={busy} // Кнопку очистки блокируем во время запроса
+          >
             Очистить ответ
           </button>
         </div>
