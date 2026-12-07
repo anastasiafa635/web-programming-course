@@ -1,6 +1,6 @@
-import { countProgress, findTaskById, filterTasksByTopic } from "./domain";
-import { attemptReducer, buildReview } from "./domain";
-import type { Answer, Attempt, TrainingSet } from "./domain";
+import { countProgress, findTaskById, filterTasksByTopic } from "./model/domain";
+import { attemptReducer, buildReview } from "./model/domain";
+import type { Answer, Attempt, TrainingSet } from "./model/domain";
 
 const set1: TrainingSet = {
   id: "web-basics",

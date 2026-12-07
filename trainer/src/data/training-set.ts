@@ -1,4 +1,4 @@
-import type { TrainingSet } from "../domain";
+import type { TrainingSet } from "../model/domain";
 
 export const webBasics: TrainingSet = {
   id: "web-basics",

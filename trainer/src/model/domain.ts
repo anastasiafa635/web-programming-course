@@ -1,4 +1,3 @@
-// ===== A3: типы и функции (без изменений) =====
 export type SingleChoiceTask = {
   id: string;
   kind: "single-choice";
@@ -71,8 +70,6 @@ export function countProgress(
   return { filled, total, missing };
 }
 
-// ===== A4: попытка, правило и обзор =====
-
 export type AttemptStatus = "in-progress" | "submitted";
 
 export type Attempt = {
@@ -138,3 +135,33 @@ export function buildReview(set: TrainingSet, answers: Answer[]): ReviewRow[] {
     return { taskId: task.id, prompt: task.prompt, value };
   });
 }
+// ===== A5: состояния запроса =====
+export type RequestState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success" }
+  | { status: "error"; message: string };
+
+
+export type ServerAttempt = {
+  id: string;
+  setId: string;
+  status: "in-progress" | "submitted";
+  answers: Answer[];
+};
+
+export type ResultItem = {
+  taskId: string;
+  status: "correct" | "incorrect" | "unanswered" | "pending-review";
+  score: number | null;
+  maxScore: number;
+  feedback: string;
+};
+
+export type Result = {
+  attemptId: string;
+  status: "graded" | "pending-review";
+  score: number | null;
+  maxScore: number;
+  items: ResultItem[];
+};

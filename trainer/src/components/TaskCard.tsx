@@ -1,14 +1,14 @@
-import type { Answer, Task } from "../domain";
+import type { Answer, Task } from "../model/domain";
 
 type Props = {
   task: Task;
   answer: Answer | undefined;
-  submitted: boolean;
+  disabled: boolean;
   onChange: (next: Answer) => void;
   onClear: () => void;
 };
 
-export function AnswerField({ task, answer, submitted, onChange, onClear }: Props) {
+export function TaskCard({ task, answer, disabled, onChange, onClear }: Props) {
   return (
     <article className="task-card">
       <header>
@@ -29,7 +29,7 @@ export function AnswerField({ task, answer, submitted, onChange, onClear }: Prop
               <input
                 type="radio"
                 name={task.id}
-                disabled={submitted}
+                disabled={disabled}
                 checked={
                   answer?.kind === "single-choice" &&
                   answer.optionId === option.id
@@ -51,7 +51,7 @@ export function AnswerField({ task, answer, submitted, onChange, onClear }: Prop
           <label htmlFor={`answer-${task.id}`}>Ваш ответ</label>
           <textarea
             id={`answer-${task.id}`}
-            disabled={submitted}
+            disabled={disabled}
             value={answer?.kind === "short-text" ? answer.text : ""}
             onChange={(event) =>
               onChange({
@@ -64,13 +64,13 @@ export function AnswerField({ task, answer, submitted, onChange, onClear }: Prop
         </div>
       )}
 
-      {!submitted && answer && (
-  <div className="task-card__actions">
-    <button type="button" className="btn" onClick={onClear}>
-      Очистить ответ
-    </button>
-  </div>
-)}
+      {!disabled && answer && (
+        <div className="task-card__actions">
+          <button type="button" className="btn" onClick={onClear}>
+            Очистить ответ
+          </button>
+        </div>
+      )}
     </article>
   );
 }
