@@ -1,57 +1,57 @@
-import type { Answer, Result, ServerAttempt, TrainingSet } from "../model/domain";
+import type {
+  Answer, Result, AttemptA6, AvailableSetsResponse,
+} from "../model/domain";
 
-const BASE = "http://localhost:3001";
+async function request<T>(
+  baseUrl: string,
+  code: string,
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const headers: Record<string, string> = { "X-Access-Code": code };
+  if (init?.body) headers["Content-Type"] = "application/json";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
+  const response = await fetch(`${baseUrl}${path}`, { ...init, headers });
   if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error("Неверный код доступа или срок его действия истек");
+    }
     throw new Error(`HTTP ${response.status}`);
   }
   return (await response.json()) as T;
 }
 
-export function loadSet(setId: string): Promise<TrainingSet> {
-  return request<TrainingSet>(`/api/sets/${setId}`);
+export function getAvailableSets(baseUrl: string, code: string) {
+  return request<AvailableSetsResponse>(baseUrl, code, "/api/available-sets");
 }
 
-export function createAttempt(setId: string): Promise<ServerAttempt> {
-  return request<ServerAttempt>("/api/attempts", {
+export function createAttempt(baseUrl: string, code: string, setId: string) {
+  return request<AttemptA6>(baseUrl, code, "/api/attempts", {
     method: "POST",
     body: JSON.stringify({ setId }),
   });
 }
 
-export function getAttempt(attemptId: string): Promise<ServerAttempt> {
-  return request<ServerAttempt>(`/api/attempts/${attemptId}`);
+export function getAttempt(baseUrl: string, code: string, attemptId: string) {
+  return request<AttemptA6>(baseUrl, code, `/api/attempts/${attemptId}`);
 }
 
-export function putAnswer(attemptId: string, answer: Answer): Promise<ServerAttempt> {
-  return request<ServerAttempt>(
-    `/api/attempts/${attemptId}/answers/${answer.taskId}`,
-    { method: "PUT", body: JSON.stringify(answer) },
-  );
-}
-
-export function deleteAnswer(attemptId: string, taskId: string): Promise<ServerAttempt> {
-  return request<ServerAttempt>(
-    `/api/attempts/${attemptId}/answers/${taskId}`,
-    { method: "DELETE" },
-  );
-}
-
-export function submitAttempt(attemptId: string): Promise<Result> {
-  return request<Result>(`/api/attempts/${attemptId}/submit`, {
-    method: "POST",
-    body: JSON.stringify({}),
+export function putAnswer(baseUrl: string, code: string, attemptId: string, answer: Answer) {
+  return request<AttemptA6>(baseUrl, code, `/api/attempts/${attemptId}/answers/${answer.taskId}`, {
+    method: "PUT",
+    body: JSON.stringify(answer),
   });
 }
 
-export function getResult(attemptId: string): Promise<Result> {
-  return request<Result>(`/api/attempts/${attemptId}/result`);
+export function deleteAnswer(baseUrl: string, code: string, attemptId: string, taskId: string) {
+  return request<AttemptA6>(baseUrl, code, `/api/attempts/${attemptId}/answers/${taskId}`, {
+    method: "DELETE",
+  });
+}
+
+export function submitAttempt(baseUrl: string, code: string, attemptId: string) {
+  return request<Result>(baseUrl, code, `/api/attempts/${attemptId}/submit`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
 }

@@ -117,7 +117,7 @@ export function attemptReducer(state: Attempt, action: AttemptAction): Attempt {
 export type ReviewRow = {
   taskId: string;
   prompt: string;
-  value: string; // "" если ответа нет
+  value: string; 
 };
 
 export function buildReview(set: TrainingSet, answers: Answer[]): ReviewRow[] {
@@ -135,7 +135,7 @@ export function buildReview(set: TrainingSet, answers: Answer[]): ReviewRow[] {
     return { taskId: task.id, prompt: task.prompt, value };
   });
 }
-// ===== A5: состояния запроса =====
+
 export type RequestState =
   | { status: "idle" }
   | { status: "loading" }
@@ -164,4 +164,20 @@ export type Result = {
   score: number | null;
   maxScore: number;
   items: ResultItem[];
+};
+
+export type AvailableSet = {
+  id: string;
+  title: string;
+  taskCount: number;
+};
+
+export type AvailableSetsResponse = {
+  sets: AvailableSet[];
+  currentAttemptId: string | null; // Сервер может сказать, что есть незавершенная попытка
+};
+
+// A6: Попытка теперь содержит сами задания (чтобы не грузить их отдельно)
+export type AttemptA6 = ServerAttempt & {
+  tasks: Task[];
 };
